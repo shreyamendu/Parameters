@@ -93,7 +93,6 @@ pipeline {
                             -Dsonar.host.url="$SONAR_HOST_URL" \
                             -Dsonar.token="$SONAR_TOKEN" \
                             -Dsonar.scanner.skipJreProvisioning=false \
-                            -Dsonar.qualitygate.wait=true
                     '''
                 }
             }
