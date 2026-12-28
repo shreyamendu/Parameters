@@ -15,7 +15,7 @@ pipeline {
 
     environment {
         GIT_URL = 'https://github.com/shreyamendu/Parameters'
-        SONAR_HOST_URL = 'https://sonarcloud.io/projects'
+        SONAR_HOST_URL = 'https://sonarcloud.io/'
         JFROG_URL = 'http://40.192.58.58:8082'
         JFROG_REPO = 'libs-snapshot-local'
     }
