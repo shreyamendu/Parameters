@@ -1,0 +1,109 @@
+# Payment Service — Jenkins Parameters Lab
+
+A small command-line Java application for teaching Git, Maven, JUnit, SonarQube and JFrog Artifactory in a Declarative Jenkins Pipeline. This is a training application, not actual payment processing.
+
+## 1. Requirements
+
+- Git, JDK 17+ (JDK 21 recommended for the agent), Maven 3.9+, curl
+- Jenkins Linux build agent with Pipeline, Git and JUnit plugins
+- Optional: SonarQube Server or SonarCloud; JFrog Artifactory local generic repository
+- Maven Central/dependency access on the agent for the first build
+
+## 2. Repository structure
+
+```text
+payment-service/
+  .git/                         # actual Git history and branches
+  .gitignore
+  Jenkinsfile
+  pom.xml
+  README.md
+  src/main/java/com/example/payment/PaymentService.java
+  src/test/java/com/example/payment/PaymentServiceTest.java
+```
+
+## 3. Branches already included
+
+| Branch | Version | What changes | JUnit tests |
+| --- | --- | --- | --- |
+| main | 1.0.0 | Payment + fee | 4 |
+| develop | 1.1.0-SNAPSHOT | Adds discounts | 6 |
+| release | 1.1.0-RC1 | Release candidate; extra boundary test | 7 |
+
+All branches contain the same simple Jenkinsfile. Main is the stable branch, develop is feature development, and release is the candidate for validation.
+
+After extracting the downloaded ZIP, open a terminal in `payment-service/`:
+
+```bash
+git branch
+git log --all --oneline --graph --decorate
+git switch develop
+git switch release
+git switch main
+```
+
+## 4. Build locally
+
+```bash
+mvn clean package
+java -jar target/payment-service.jar
+```
+
+On main, the expected output is `Payment total: INR 1020`.
+Other commands:
+
+```bash
+mvn test
+mvn clean verify
+```
+
+Output: `target/payment-service.jar`; JUnit XML: `target/surefire-reports/`; JaCoCo XML: `target/site/jacoco/jacoco.xml`.
+
+## 5. Push all three branches to GitHub
+
+Create an empty GitHub repository named `payment-service` (do not add a README, license or .gitignore). For this no-Jenkins-credentials lab, use a public repository containing only this demo code. If you use a private repo, additional secure authentication must be configured.
+
+From main, edit `GIT_URL` inside Jenkinsfile to your actual repository URL. Update the optional Sonar and JFrog server addresses if available. Do not write tokens into the file.
+
+```bash
+git switch main
+git add Jenkinsfile
+git commit -m "Configure lab repository and services"
+git remote add origin https://github.com/YOUR_USERNAME/payment-service.git
+git push -u origin --all
+```
+
+GitHub may require authentication for the push; use your approved GitHub authentication method outside the Jenkinsfile. The pipeline reads the Jenkinsfile from main, then checks out the selected application branch. To keep your Jenkinsfile consistent across branches you can later merge or cherry-pick the configuration commit into develop and release.
+
+## 6. Configure Jenkins
+
+1. New Item → Pipeline → OK.
+2. Definition: Pipeline script from SCM.
+3. SCM: Git; repository URL: your public GitHub repository.
+4. Branch Specifier: `*/main`; Script Path: `Jenkinsfile`.
+5. Save and run the initial build. Parameters may appear as Build with Parameters after the job first loads/runs the Jenkinsfile.
+6. First run: SOURCE_BRANCH=main, MAVEN_GOAL=package, RUN_SONAR=false, UPLOAD_ARTIFACT=false.
+7. Repeat for develop and release. Review the JUnit report in each build.
+
+The Jenkinsfile intentionally uses a normal parameterized Pipeline (not Multibranch). For Multibranch jobs, normally use checkout scm and let branch discovery select the revision.
+
+## 7. SonarQube and JFrog (optional)
+
+This template has **no Jenkins Credentials Store bindings**. It assumes an approved external mechanism has securely injected `SONAR_TOKEN` and `JFROG_TOKEN` into the trusted build agent environment. Do not store the tokens in Git, Jenkins parameters, shell history or the Jenkinsfile. A token exported in one's SSH terminal does not automatically reach the Jenkins service/agent. Scope the tokens narrowly, use isolated trusted agents, and avoid building untrusted code in this job.
+
+- SonarQube: create a project, use its key in SONAR_PROJECT_KEY, and set SONAR_HOST_URL in Jenkinsfile. For SonarCloud also set the appropriate cloud URL and `sonar.organization` in the Maven configuration or pass it to the scanner. The scanner reads SONAR_TOKEN. The scan waits for the quality gate using scanner polling (no Jenkins webhook step needed).
+- JFrog: create a local generic repository with the configured name; set JFROG_URL including `/artifactory`; the token needs deploy permission. The uploaded path is `generic-local/payment-service/<BUILD_NUMBER>/payment-service.jar`.
+
+Select RUN_SONAR=true and UPLOAD_ARTIFACT=true only after both integrations are configured. Upload is skipped if RUN_SONAR is false. Sonar analysis or gate failure stops later stages. This is a lab pipeline, not a production release authorization policy. Do not run arbitrary untrusted branches with secrets. A real production workflow should enforce protected branches, dedicated agents, scoped credentials and release approval independently.
+
+## 8. Practice plan
+
+| Run | SOURCE_BRANCH | MAVEN_GOAL | RUN_SONAR | UPLOAD_ARTIFACT |
+| --- | --- | --- | --- | --- |
+| 1 | main | package | false | false |
+| 2 | develop | verify | false | false |
+| 3 | release | verify | false | false |
+| 4 | main | verify | true | false |
+| 5 | main | verify | true | true |
+
+Try changing the expected value in a unit test to demonstrate how a test failure blocks all later stages. Restore the correct expectation afterward.
