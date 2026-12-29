@@ -118,7 +118,7 @@ pipeline {
 
             environment {
 
-                JFROG_TOKEN = credentials('jfrog-token')
+                JFROG_TOKEN = credentials('variableJfrog')
             }
 
             steps {
