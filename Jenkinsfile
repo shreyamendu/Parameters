@@ -49,7 +49,7 @@ pipeline {
 
         SONAR_ORGANIZATION = 'shreyamendu'
 
-        JFROG_URL = 'http://18.61.172.92:8082'
+        JFROG_URL = 'http://18.61.172.92:8082/'
 
         JFROG_REPO = 'libs-snapshot-local'
     }
