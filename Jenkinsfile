@@ -101,7 +101,7 @@ pipeline {
                     mvn -B sonar:sonar \
                     -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
                     -Dsonar.host.url="$SONAR_HOST_URL" \
-                    -Dsonar.organization="$SONAR_ORGANIZATION" \
+                    -Dsonar.organization="$SONAR_ORGANIZATION" 
                 '''
             }
         }
@@ -127,7 +127,7 @@ pipeline {
                     set +x
 
                     curl --fail --silent --show-error \
-                    -H "Authorization: Bearer $JFROG_TOKEN" \
+                    -u "$JFROG_TOKEN_USR:$JFROG_TOKEN_PSW"
                     --upload-file target/payment-service.jar \
                     "$JFROG_URL/$JFROG_REPO/payment-service/$BUILD_NUMBER/payment-service.jar"
                 '''
