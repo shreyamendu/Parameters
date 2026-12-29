@@ -129,7 +129,7 @@ pipeline {
                     curl --fail --silent --show-error \
                     -u "$JFROG_TOKEN_USR:$JFROG_TOKEN_PSW" \
                     --upload-file target/payment-service.jar \
-                    "$JFROG_URL/$JFROG_REPO/payment-service/$BUILD_NUMBER/payment-service.jar"
+                    "$JFROG_URL/artifactory/$JFROG_REPO/payment-service/$BUILD_NUMBER/payment-service.jar"
                 '''
             }
         }
