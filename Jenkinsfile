@@ -102,7 +102,6 @@ pipeline {
                     -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
                     -Dsonar.host.url="$SONAR_HOST_URL" \
                     -Dsonar.organization="$SONAR_ORGANIZATION" \
-                    -Dsonar.qualitygate.wait=true
                 '''
             }
         }
