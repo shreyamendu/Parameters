@@ -49,7 +49,7 @@ pipeline {
 
         SONAR_ORGANIZATION = 'shreyamendu'
 
-        JFROG_URL = 'http://18.61.172.92:8082/'
+        JFROG_URL = 'http://18.61.172.92:8082/artifactory'
 
         JFROG_REPO = 'libs-snapshot-local'
     }
@@ -68,85 +68,4 @@ pipeline {
             }
         }
 
-        stage('Maven Build') {
-
-            steps {
-
-                sh 'mvn -B clean "$MAVEN_GOAL"'
-            }
-
-            post {
-
-                always {
-
-                    junit 'target/surefire-reports/TEST-*.xml'
-                }
-            }
-        }
-
-        stage('Sonar Analysis') {
-
-            when {
-                expression { params.RUN_SONAR }
-            }
-
-            environment {
-
-                SONAR_TOKEN = credentials('sonarcloud-token')
-            }
-
-            steps {
-
-                sh '''
-                    mvn -B sonar:sonar \
-                    -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
-                    -Dsonar.host.url="$SONAR_HOST_URL" \
-                    -Dsonar.organization="$SONAR_ORGANIZATION" 
-                '''
-            }
-        }
-
-        stage('JFrog Upload') {
-
-            when {
-
-                expression {
-                    params.UPLOAD_ARTIFACT &&
-                    params.RUN_SONAR
-                }
-            }
-
-            environment {
-
-                JFROG_TOKEN = credentials('variableJfrog')
-            }
-
-            steps {
-
-                sh '''
-                    set +x
-
-                    curl --fail --silent --show-error \
-                    -u "$JFROG_TOKEN_USR:$JFROG_TOKEN_PSW" \
-                    --upload-file target/payment-service.jar \
-                    "$JFROG_URL/artifactory/$JFROG_REPO/payment-service/$BUILD_NUMBER/payment-service.jar"
-                '''
-            }
-        }
-    }
-
-    post {
-
-        success {
-            echo 'Build successful'
-        }
-
-        failure {
-            echo 'Build failed'
-        }
-
-        always {
-            echo "Build number: ${env.BUILD_NUMBER}"
-        }
-    }
-}
+        stage
