@@ -47,6 +47,8 @@ pipeline {
 
         SONAR_HOST_URL = 'https://sonarcloud.io'
 
+        SONAR_ORGANIZATION = 'shreyamendu'
+
         JFROG_URL = 'http://18.61.172.92:8082'
 
         JFROG_REPO = 'libs-snapshot-local'
@@ -99,6 +101,7 @@ pipeline {
                     mvn -B sonar:sonar \
                     -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
                     -Dsonar.host.url="$SONAR_HOST_URL" \
+                    -Dsonar.organization="$SONAR_ORGANIZATION" \
                     -Dsonar.qualitygate.wait=true
                 '''
             }
